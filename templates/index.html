@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="BMI Calculator — Check your Body Mass Index instantly with health tips." />
+  <title>BMI Calculator | Health Insights</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,400;0,500;1,400&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+
+  <!-- ===== NAVBAR ===== -->
+  <nav class="navbar">
+    <div class="nav-inner">
+      <span class="nav-logo">
+        <span class="logo-icon">⚖</span> BMI<span class="accent">Check</span>
+      </span>
+      <button class="theme-btn" id="themeBtn" aria-label="Toggle theme" title="Toggle dark/light mode">
+        <span id="themeIcon">☀</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ===== MAIN WRAPPER ===== -->
+  <main class="main">
+
+    <!-- ─── HEADER ─── -->
+    <header class="page-header">
+      <p class="header-tag">Health Assessment Tool</p>
+      <h1>Body Mass Index<br /><span class="accent">Calculator</span></h1>
+      <p class="header-sub">Enter your measurements to get your BMI, health category, and personalised tips.</p>
+    </header>
+
+    <!-- ─── CALCULATOR CARD ─── -->
+    <section class="card calc-card" id="calcCard">
+
+      <!-- Unit Toggle -->
+      <div class="unit-toggle" role="group" aria-label="Unit system">
+        <button class="unit-btn active" id="btnMetric"   data-unit="metric">
+          Metric <span class="unit-sub">kg / cm</span>
+        </button>
+        <button class="unit-btn"        id="btnImperial" data-unit="imperial">
+          Imperial <span class="unit-sub">lbs / ft</span>
+        </button>
+      </div>
+
+      <!-- Form -->
+      <form id="bmiForm" novalidate>
+
+        <!-- Metric inputs -->
+        <div class="inputs-group" id="metricInputs">
+          <div class="field-group">
+            <label for="weight_kg">Weight</label>
+            <div class="input-wrap">
+              <input
+                type="number"
+                id="weight_kg"
+                name="weight_kg"
+                min="1" max="635"
+                step="0.1"
+                placeholder="e.g. 70"
+                autocomplete="off"
+              />
+              <span class="unit-badge">kg</span>
+            </div>
+          </div>
+          <div class="field-group">
+            <label for="height_cm">Height</label>
+            <div class="input-wrap">
+              <input
+                type="number"
+                id="height_cm"
+                name="height_cm"
+                min="50" max="272"
+                step="0.1"
+                placeholder="e.g. 175"
+                autocomplete="off"
+              />
+              <span class="unit-badge">cm</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Imperial inputs -->
+        <div class="inputs-group hidden" id="imperialInputs">
+          <div class="field-group">
+            <label for="weight_lbs">Weight</label>
+            <div class="input-wrap">
+              <input
+                type="number"
+                id="weight_lbs"
+                name="weight_lbs"
+                min="1" max="1400"
+                step="0.1"
+                placeholder="e.g. 154"
+                autocomplete="off"
+              />
+              <span class="unit-badge">lbs</span>
+            </div>
+          </div>
+          <div class="field-group height-imperial">
+            <label>Height</label>
+            <div class="imperial-height-row">
+              <div class="input-wrap">
+                <input
+                  type="number"
+                  id="height_ft"
+                  name="height_ft"
+                  min="1" max="8"
+                  step="1"
+                  placeholder="5"
+                  autocomplete="off"
+                />
+                <span class="unit-badge">ft</span>
+              </div>
+              <div class="input-wrap">
+                <input
+                  type="number"
+                  id="height_in"
+                  name="height_in"
+                  min="0" max="11"
+                  step="1"
+                  placeholder="9"
+                  autocomplete="off"
+                />
+                <span class="unit-badge">in</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Error messages -->
+        <div class="error-box hidden" id="errorBox" role="alert">
+          <span class="error-icon">⚠</span>
+          <ul id="errorList"></ul>
+        </div>
+
+        <!-- Submit -->
+        <button type="submit" class="calc-btn" id="calcBtn">
+          <span class="btn-text">Calculate BMI</span>
+          <span class="btn-loader hidden" id="btnLoader">
+            <span class="spinner"></span> Calculating…
+          </span>
+        </button>
+
+      </form>
+    </section>
+
+    <!-- ─── RESULT PANEL ─── -->
+    <section class="result-panel hidden" id="resultPanel" aria-live="polite">
+
+      <!-- BMI Score -->
+      <div class="bmi-score-wrap">
+        <div class="bmi-score-ring" id="scoreRing">
+          <svg class="ring-svg" viewBox="0 0 120 120">
+            <circle class="ring-bg"    cx="60" cy="60" r="50" />
+            <circle class="ring-fill"  cx="60" cy="60" r="50" id="ringFill" />
+          </svg>
+          <div class="ring-text">
+            <span class="bmi-value" id="bmiValue">--</span>
+            <span class="bmi-label-sm">BMI</span>
+          </div>
+        </div>
+        <div class="bmi-meta">
+          <p class="category-badge" id="categoryBadge">—</p>
+          <p class="result-message" id="resultMessage"></p>
+          <p class="ideal-range" id="idealRange"></p>
+        </div>
+      </div>
+
+      <!-- BMI Scale Bar -->
+      <div class="bmi-scale">
+        <div class="scale-label">BMI Scale</div>
+        <div class="scale-bar">
+          <div class="scale-seg seg-blue"   title="Underweight: &lt;18.5"><span>Under&shy;weight</span></div>
+          <div class="scale-seg seg-green"  title="Normal: 18.5–24.9"><span>Normal</span></div>
+          <div class="scale-seg seg-yellow" title="Overweight: 25–29.9"><span>Over&shy;weight</span></div>
+          <div class="scale-seg seg-red"    title="Obese: ≥30"><span>Obese</span></div>
+          <div class="scale-marker" id="scaleMarker"></div>
+        </div>
+        <div class="scale-numbers">
+          <span>16</span><span>18.5</span><span>25</span><span>30</span><span>40</span>
+        </div>
+      </div>
+
+      <!-- Tips Section -->
+      <div class="tips-card" id="tipsCard">
+        <h3 class="tips-heading">
+          <span id="tipsEmoji">💡</span> Health Tips
+        </h3>
+        <ul class="tips-list" id="tipsList"></ul>
+      </div>
+
+      <!-- Recalculate -->
+      <button class="recalc-btn" id="recalcBtn">↩ Calculate Again</button>
+
+    </section>
+
+    <!-- ─── BMI CHART (Visual Reference) ─── -->
+    <section class="card chart-card">
+      <h2 class="card-title">BMI Reference Chart</h2>
+      <div class="chart-table">
+        <div class="chart-row chart-header">
+          <span>Category</span>
+          <span>BMI Range</span>
+          <span>Health Risk</span>
+        </div>
+        <div class="chart-row" data-color="blue">
+          <span>🔵 Underweight</span>
+          <span>Below 18.5</span>
+          <span>Low (other risks)</span>
+        </div>
+        <div class="chart-row" data-color="green">
+          <span>🟢 Normal Weight</span>
+          <span>18.5 – 24.9</span>
+          <span>Low</span>
+        </div>
+        <div class="chart-row" data-color="yellow">
+          <span>🟡 Overweight</span>
+          <span>25.0 – 29.9</span>
+          <span>Increased</span>
+        </div>
+        <div class="chart-row" data-color="red">
+          <span>🔴 Obese Class I</span>
+          <span>30.0 – 34.9</span>
+          <span>High</span>
+        </div>
+        <div class="chart-row" data-color="red">
+          <span>🔴 Obese Class II</span>
+          <span>35.0 – 39.9</span>
+          <span>Very High</span>
+        </div>
+        <div class="chart-row" data-color="red">
+          <span>🔴 Obese Class III</span>
+          <span>40.0 and above</span>
+          <span>Extremely High</span>
+        </div>
+      </div>
+      <p class="chart-note">* Based on WHO adult BMI classification. Not applicable to children, athletes, or pregnant women.</p>
+    </section>
+
+    <!-- ─── HISTORY ─── -->
+    {% if history %}
+    <section class="card history-card" id="historySection">
+      <div class="history-header">
+        <h2 class="card-title">Recent History</h2>
+        <button class="clear-btn" id="clearHistoryBtn">Clear All</button>
+      </div>
+      <div class="history-list" id="historyList">
+        {% for entry in history %}
+        <div class="history-item" data-color="{{ entry.color }}">
+          <div class="hi-left">
+            <span class="hi-bmi">{{ entry.bmi }}</span>
+            <span class="hi-cat">{{ entry.category }}</span>
+          </div>
+          <div class="hi-right">
+            <span>{{ entry.weight }} {{ entry.weight_unit }}</span>
+            <span>{{ entry.height }} {{ entry.height_unit }}</span>
+            <span class="hi-date">{{ entry.date }}</span>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+
+  </main>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="footer">
+    <p>BMI<span class="accent">Check</span> · Built with Flask &amp; Python · For informational use only.</p>
+    <p class="footer-note">Not a substitute for professional medical advice.</p>
+  </footer>
+
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
